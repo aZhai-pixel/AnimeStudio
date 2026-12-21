@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
@@ -260,7 +260,7 @@ namespace AnimeStudio
 
             type.classID = reader.ReadInt32();
 
-            if (game.Type.IsGIGroup() && BitConverter.ToBoolean(header.m_Reserved))
+            if ((game.Type.IsGIGroup() || game.Type.IsSRGroup()) && BitConverter.ToBoolean(header.m_Reserved))
             {
                 Logger.Verbose($"Encoded class ID {type.classID}, decoding...");
                 type.classID = DecodeClassID(type.classID);

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System.Buffers.Binary;
 using System;
@@ -512,8 +512,9 @@ namespace AnimeStudio.CLI
             
             if (convert.MeshList.Count == 0)
             {
-                Logger.Info($"GameObject {gameObject.m_Name} has no mesh, skipping...");
-                return false;
+                // Export the GameObject node tree even without meshes (Transform hierarchy).
+                // Useful for scenes where meshes live in external IRI parts/MatrixList data.
+                Logger.Info($"GameObject {gameObject.m_Name} has no mesh, exporting node tree only...");
             }
             if (options.exportMaterials)
             {

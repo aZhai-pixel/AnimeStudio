@@ -27,6 +27,7 @@ namespace AnimeStudio.CLI
         public static Game Game;
         public static bool SkipContainer = false;
         public static bool SceneExportMode = false;
+        private static bool _sceneExported = false;
         public static AssetsManager assetsManager = new AssetsManager() { ResolveDependencies = false };
         public static AssemblyLoader assemblyLoader = new AssemblyLoader();
         public static List<AssetItem> exportableAssets = new List<AssetItem>();
@@ -445,7 +446,12 @@ namespace AnimeStudio.CLI
                         case ExportType.Convert:
                             if (SceneExportMode && asset.Type == ClassIDType.GameObject)
                             {
-                                // Scene export mode: collect all GameObjects into one FBX.
+                                // Scene export mode: collect all GameObjects into one FBX (once).
+                                if (_sceneExported)
+                                {
+                                    break;
+                                }
+                                _sceneExported = true;
                                 if (ExportSceneAsset(asset, exportPath))
                                 {
                                     exportedCount++;

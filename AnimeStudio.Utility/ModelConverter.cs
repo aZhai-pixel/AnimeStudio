@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -225,6 +225,12 @@ namespace AnimeStudio
 
         private ImportedFrame ConvertTransform(Transform trans)
         {
+            // Skip transforms already converted (shared subtrees / duplicate traversal
+            // from the flat GameObject list vs. the recursive child walk).
+            if (transformDictionary.TryGetValue(trans, out var existing))
+            {
+                return existing;
+            }
             var frame = new ImportedFrame(trans.m_Children.Count);
             transformDictionary.Add(trans, frame);
             trans.m_GameObject.TryGet(out var m_GameObject);

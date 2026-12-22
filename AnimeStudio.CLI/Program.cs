@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -148,12 +148,14 @@ namespace AnimeStudio.CLI
                 {
                     if (o.MapOp.HasFlag(MapOpType.Load))
                     {
-                        AssetsHelper.BuildCABMap(files, o.MapName, o.Input.FullName, game);
+                        // CABMap Load flag means "load the map and resolve dependencies"
+                        // (consistent with AssetMap semantics: Load = load, no Load = build)
+                        AssetsHelper.LoadCABMapInternal(o.MapName);
+                        assetsManager.ResolveDependencies = true;
                     }
                     else
                     {
-                        AssetsHelper.LoadCABMapInternal(o.MapName);
-                        assetsManager.ResolveDependencies = true;
+                        AssetsHelper.BuildCABMap(files, o.MapName, o.Input.FullName, game);
                     }
                 }
                 if (o.MapOp.HasFlag(MapOpType.AssetMap))

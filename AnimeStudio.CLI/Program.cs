@@ -41,6 +41,7 @@ namespace AnimeStudio.CLI
                 }
 
                 Studio.Game = game;
+                Studio.SceneExportMode = Environment.GetEnvironmentVariable("DISH_SCENE_EXPORT") == "1";
                 Logger.Default = new ConsoleLogger();
                 Logger.Flags = o.LoggerFlags.Aggregate((e, x) => e |= x);
                 Logger.FileLogging = Settings.Default.enableFileLogging;

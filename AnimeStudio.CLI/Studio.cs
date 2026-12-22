@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
@@ -26,6 +26,7 @@ namespace AnimeStudio.CLI
     {
         public static Game Game;
         public static bool SkipContainer = false;
+        public static bool SceneExportMode = false;
         public static AssetsManager assetsManager = new AssetsManager() { ResolveDependencies = false };
         public static AssemblyLoader assemblyLoader = new AssemblyLoader();
         public static List<AssetItem> exportableAssets = new List<AssetItem>();
@@ -442,7 +443,15 @@ namespace AnimeStudio.CLI
                             }
                             break;
                         case ExportType.Convert:
-                            if (ExportConvertFile(asset, exportPath))
+                            if (SceneExportMode && asset.Type == ClassIDType.GameObject)
+                            {
+                                // Scene export mode: collect all GameObjects into one FBX.
+                                if (ExportSceneAsset(asset, exportPath))
+                                {
+                                    exportedCount++;
+                                }
+                            }
+                            else if (ExportConvertFile(asset, exportPath))
                             {
                                 exportedCount++;
                             }

@@ -531,6 +531,60 @@ namespace AnimeStudio.CLI
             return true;
         }
 
+        /// <summary>
+        /// Export an entire scene: collect all GameObject nodes currently loaded in the
+        /// assets manager (from the same scene/CAB as the given root) and bake them into
+        /// a single FBX under one root frame, preserving each GameObject's Transform.
+        /// </summary>
+        public static bool ExportScene(GameObject root, string exportPath)
+        {
+            var options = new ModelConverter.Options()
+            {
+                imageFormat = Properties.Settings.Default.convertType,
+                game = Studio.Game,
+                collectAnimations = Properties.Settings.Default.collectAnimations,
+                exportMaterials = Properties.Settings.Default.exportMaterials,
+                materials = new HashSet<Material>(),
+                uvs = JsonConvert.DeserializeObject<Dictionary<string, (bool, int)>>(Properties.Settings.Default.uvs),
+                texs = JsonConvert.DeserializeObject<Dictionary<string, int>>(Properties.Settings.Default.texs),
+            };
+
+            // Collect all GameObjects currently loaded (same block / CAB set).
+            var allGameObjects = new List<GameObject>();
+            foreach (var assetsFile in Studio.assetsManager.assetsFileList)
+            {
+                foreach (var obj in assetsFile.Objects)
+                {
+                    if (obj is GameObject go && go.m_Transform != null)
+                    {
+                        allGameObjects.Add(go);
+                    }
+                }
+            }
+            if (allGameObjects.Count == 0)
+            {
+                Logger.Info($"ExportScene: no GameObjects found for root {root.m_Name}, skipping...");
+                return false;
+            }
+
+            Logger.Info($"ExportScene: collecting {allGameObjects.Count} GameObjects into one FBX (root: {root.m_Name})");
+            var convert = new ModelConverter(root.m_Name, allGameObjects, options);
+            exportPath = exportPath + FixFileName(root.m_Name) + "_scene.fbx";
+            ExportFbx(convert, exportPath);
+            return true;
+        }
+
+        public static bool ExportSceneAsset(AssetItem item, string exportPath)
+        {
+            if (item.Asset is GameObject m_GameObject)
+            {
+                if (!TryExportFolder(exportPath, item, out var exportFullPath))
+                    return false;
+                return ExportScene(m_GameObject, exportFullPath + Path.DirectorySeparatorChar);
+            }
+            return false;
+        }
+
         private static void ExportFbx(IImported convert, string exportPath)
         {
             var exportOptions = new Fbx.ExportOptions()

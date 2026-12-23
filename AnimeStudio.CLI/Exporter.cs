@@ -570,14 +570,29 @@ namespace AnimeStudio.CLI
                         checkedCount++;
                         if (partFilter != null && partFilter.Count > 0)
                         {
-                            // Keep only GameObjects whose name contains a part from the MatrixList filter.
+                            // Keep only GameObjects whose name matches a part from the MatrixList filter.
+                            // Match by exact name if the filter entry looks like a full instance name
+                            // (contains " (" or " _Lod"), otherwise by substring.
                             bool matched = false;
                             foreach (var p in partFilter)
                             {
-                                if (go.m_Name != null && go.m_Name.Contains(p, StringComparison.Ordinal))
+                                if (go.m_Name == null) continue;
+                                bool looksExact = p.Contains(" (", StringComparison.Ordinal) || p.Contains("_Lod", StringComparison.Ordinal);
+                                if (looksExact)
                                 {
-                                    matched = true;
-                                    break;
+                                    if (go.m_Name.Equals(p, StringComparison.Ordinal))
+                                    {
+                                        matched = true;
+                                        break;
+                                    }
+                                }
+                                else
+                                {
+                                    if (go.m_Name.Contains(p, StringComparison.Ordinal))
+                                    {
+                                        matched = true;
+                                        break;
+                                    }
                                 }
                             }
                             if (!matched)
@@ -613,8 +628,9 @@ namespace AnimeStudio.CLI
             }
             if (partFilter != null && partFilter.Count > 0)
             {
+                var distinctNames = allGameObjects.Select(g => g.m_Name).Distinct().Count();
                 var names20 = string.Join(" | ", allGameObjects.Take(20).Select(g => g.m_Name ?? "(null)"));
-                Logger.Info($"ExportScene: filter active, checked {checkedCount}, filteredOut {filteredOut}, matched {allGameObjects.Count}, partCount {partFilter.Count}");
+                Logger.Info($"ExportScene: filter active, checked {checkedCount}, filteredOut {filteredOut}, matched {allGameObjects.Count}, partCount {partFilter.Count}, distinctNames {distinctNames}");
                 Logger.Info($"ExportScene: matched names sample(20): {names20}");
             }
             if (allGameObjects.Count == 0)

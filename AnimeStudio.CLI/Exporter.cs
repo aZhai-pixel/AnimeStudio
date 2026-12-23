@@ -584,7 +584,9 @@ namespace AnimeStudio.CLI
             }
             if (partFilter != null && partFilter.Count > 0)
             {
+                var names20 = string.Join(" | ", allGameObjects.Take(20).Select(g => g.m_Name ?? "(null)"));
                 Logger.Info($"ExportScene: filter active, checked {checkedCount}, filteredOut {filteredOut}, matched {allGameObjects.Count}, partCount {partFilter.Count}");
+                Logger.Info($"ExportScene: matched names sample(20): {names20}");
             }
             if (allGameObjects.Count == 0)
             {

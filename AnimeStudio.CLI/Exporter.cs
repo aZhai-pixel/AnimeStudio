@@ -577,6 +577,11 @@ namespace AnimeStudio.CLI
             }
 
             Logger.Info($"ExportScene: collecting {allGameObjects.Count} GameObjects into one FBX (root: {root.m_Name})");
+            if (partFilter != null && partFilter.Count > 0)
+            {
+                var sampleNames = string.Join(", ", allGameObjects.Take(5).Select(g => g.m_Name));
+                Logger.Info($"ExportScene: filter active, matched {allGameObjects.Count}, sample names: {sampleNames}");
+            }
             var convert = new ModelConverter(root.m_Name, allGameObjects, options);
             exportPath = exportPath + FixFileName(root.m_Name) + "_scene.fbx";
             ExportFbx(convert, exportPath);

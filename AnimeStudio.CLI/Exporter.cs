@@ -551,24 +551,40 @@ namespace AnimeStudio.CLI
 
             // Collect GameObjects currently loaded, optionally filtered by part names from MatrixList.
             var allGameObjects = new List<GameObject>();
+            int checkedCount = 0;
+            int filteredOut = 0;
             foreach (var assetsFile in Studio.assetsManager.assetsFileList)
             {
                 foreach (var obj in assetsFile.Objects)
                 {
                     if (obj is GameObject go && go.m_Transform != null)
                     {
+                        checkedCount++;
                         if (partFilter != null && partFilter.Count > 0)
                         {
                             // Keep only GameObjects whose name contains a part from the MatrixList filter.
-                            // Part names may lack the _Lod0 suffix present on GameObject instance names.
-                            if (!partFilter.Any(p => go.m_Name.Contains(p, StringComparison.Ordinal)))
+                            bool matched = false;
+                            foreach (var p in partFilter)
                             {
+                                if (go.m_Name != null && go.m_Name.Contains(p, StringComparison.Ordinal))
+                                {
+                                    matched = true;
+                                    break;
+                                }
+                            }
+                            if (!matched)
+                            {
+                                filteredOut++;
                                 continue;
                             }
                         }
                         allGameObjects.Add(go);
                     }
                 }
+            }
+            if (partFilter != null && partFilter.Count > 0)
+            {
+                Logger.Info($"ExportScene: filter active, checked {checkedCount}, filteredOut {filteredOut}, matched {allGameObjects.Count}, partCount {partFilter.Count}");
             }
             if (allGameObjects.Count == 0)
             {

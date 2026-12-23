@@ -536,7 +536,7 @@ namespace AnimeStudio.CLI
         /// assets manager (from the same scene/CAB as the given root) and bake them into
         /// a single FBX under one root frame, preserving each GameObject's Transform.
         /// </summary>
-        public static bool ExportScene(GameObject root, string exportPath)
+        public static bool ExportScene(GameObject root, string exportPath, HashSet<string> partFilter = null)
         {
             var options = new ModelConverter.Options()
             {
@@ -549,7 +549,7 @@ namespace AnimeStudio.CLI
                 texs = JsonConvert.DeserializeObject<Dictionary<string, int>>(Properties.Settings.Default.texs),
             };
 
-            // Collect all GameObjects currently loaded (same block / CAB set).
+            // Collect GameObjects currently loaded, optionally filtered by part names from MatrixList.
             var allGameObjects = new List<GameObject>();
             foreach (var assetsFile in Studio.assetsManager.assetsFileList)
             {
@@ -557,6 +557,14 @@ namespace AnimeStudio.CLI
                 {
                     if (obj is GameObject go && go.m_Transform != null)
                     {
+                        if (partFilter != null && partFilter.Count > 0)
+                        {
+                            // Keep only GameObjects whose name matches a part in the filter.
+                            if (!partFilter.Any(p => go.m_Name.StartsWith(p, StringComparison.Ordinal)))
+                            {
+                                continue;
+                            }
+                        }
                         allGameObjects.Add(go);
                     }
                 }
@@ -580,7 +588,17 @@ namespace AnimeStudio.CLI
             {
                 if (!TryExportFolder(exportPath, item, out var exportFullPath))
                     return false;
-                return ExportScene(m_GameObject, exportFullPath + Path.DirectorySeparatorChar);
+
+                // Optional part filter from a file listed in DISH_PART_FILTER env var.
+                HashSet<string> partFilter = null;
+                var filterFile = Environment.GetEnvironmentVariable("DISH_PART_FILTER");
+                if (!string.IsNullOrEmpty(filterFile) && File.Exists(filterFile))
+                {
+                    partFilter = new HashSet<string>(File.ReadAllLines(filterFile).Select(l => l.Trim()).Where(l => l.Length > 0));
+                    Logger.Info($"ExportSceneAsset: part filter loaded from {filterFile} ({partFilter.Count} parts)");
+                }
+
+                return ExportScene(m_GameObject, exportFullPath + Path.DirectorySeparatorChar, partFilter);
             }
             return false;
         }

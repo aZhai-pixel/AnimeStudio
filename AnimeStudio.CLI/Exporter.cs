@@ -626,6 +626,9 @@ namespace AnimeStudio.CLI
                     }
                 }
             }
+            // Deduplicate by name: loaded files may reference the same GameObject object many times.
+            // Distinct instance names = the real per-instance GameObjects (e.g. "Wall01_Lod0", "Wall01_Lod0 (1)").
+            allGameObjects = allGameObjects.GroupBy(g => g.m_Name, StringComparer.Ordinal).Select(g => g.First()).ToList();
             if (partFilter != null && partFilter.Count > 0)
             {
                 var distinctNames = allGameObjects.Select(g => g.m_Name).Distinct().Count();

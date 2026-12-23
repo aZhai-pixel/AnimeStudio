@@ -559,8 +559,9 @@ namespace AnimeStudio.CLI
                     {
                         if (partFilter != null && partFilter.Count > 0)
                         {
-                            // Keep only GameObjects whose name matches a part in the filter.
-                            if (!partFilter.Any(p => go.m_Name.StartsWith(p, StringComparison.Ordinal)))
+                            // Keep only GameObjects whose name contains a part from the MatrixList filter.
+                            // Part names may lack the _Lod0 suffix present on GameObject instance names.
+                            if (!partFilter.Any(p => go.m_Name.Contains(p, StringComparison.Ordinal)))
                             {
                                 continue;
                             }

@@ -550,6 +550,14 @@ namespace AnimeStudio.CLI
             };
 
             // Collect GameObjects currently loaded, optionally filtered by part names from MatrixList.
+            // DISH_LOD_LEVELS: comma-separated allowed variants (e.g. "Lod0,Lod1"), empty = keep all.
+            // If "Lod0" is set, only _Lod0 instances are kept; _Lod1/_Lod2/_SC/collider are excluded.
+            var lodLevelsCsv = Environment.GetEnvironmentVariable("DISH_LOD_LEVELS");
+            HashSet<string> lodLevels = null;
+            if (!string.IsNullOrWhiteSpace(lodLevelsCsv))
+            {
+                lodLevels = new HashSet<string>(lodLevelsCsv.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0), StringComparer.OrdinalIgnoreCase);
+            }
             var allGameObjects = new List<GameObject>();
             int checkedCount = 0;
             int filteredOut = 0;
@@ -574,6 +582,27 @@ namespace AnimeStudio.CLI
                             }
                             if (!matched)
                             {
+                                filteredOut++;
+                                continue;
+                            }
+                        }
+                        if (lodLevels != null && lodLevels.Count > 0 && go.m_Name != null)
+                        {
+                            // Keep this object only if its name contains at least one allowed level marker.
+                            bool levelOk = false;
+                            foreach (var lv in lodLevels)
+                            {
+                                if (go.m_Name.Contains("_" + lv, StringComparison.Ordinal))
+                                {
+                                    levelOk = true;
+                                    break;
+                                }
+                            }
+                            // If no allowed marker is present (e.g. a root node with no LOD suffix), keep it
+                            // only when the full-set is being kept; otherwise let it pass if levels were requested.
+                            if (!levelOk)
+                            {
+                                // e.g. DISH_LOD_LEVELS=Lod0 means we want LOD0-marked instances only.
                                 filteredOut++;
                                 continue;
                             }

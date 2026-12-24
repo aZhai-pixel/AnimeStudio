@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.IO;
 using System.Linq;
@@ -583,7 +583,9 @@ namespace AnimeStudio
                                 var gameObject = new GameObject(objectReader);
                                 obj = gameObject;
                                 asset.Name = gameObject.m_Name;
-                                exportable = ClassIDType.GameObject.CanExport();
+                                // Index all GameObjects into the AssetMap (not only those with meshes),
+                                // so the map can be searched by GameObject name for scene assembly.
+                                exportable = true;
                                 break;
                             case ClassIDType.Shader when ClassIDType.Shader.CanParse():
                                 asset.Name = objectReader.ReadAlignedString();
